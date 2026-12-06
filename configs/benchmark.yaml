@@ -1,0 +1,23 @@
+# TensorRT / ONNX Runtime / PyTorch Inference Optimization Matrix (T4 / L4 / A100)
+model_name: yolo11s.pt
+input_shape: [1, 3, 640, 640]
+warmup_iters: 20
+benchmark_iters: 100
+batch_sizes: [1, 4, 16]
+
+runtimes:
+  - name: pytorch_fp32
+    backend: pytorch
+    precision: fp32
+  - name: pytorch_fp16
+    backend: pytorch
+    precision: fp16
+  - name: onnx_fp16
+    backend: onnxruntime
+    precision: fp16
+  - name: tensorrt_fp16
+    backend: tensorrt
+    precision: fp16
+  - name: tensorrt_int8
+    backend: tensorrt
+    precision: int8

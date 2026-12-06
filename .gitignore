@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# Media, engines & outputs
+data/raw/
+data/processed/
+outputs/
+*.onnx
+*.engine
+*.trt
+*.pt
+*.mp4
+*.avi
+*.db
+*.sqlite3
+
+# Secrets
+.env
+.env.local
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

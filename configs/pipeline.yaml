@@ -1,0 +1,29 @@
+# VisionForge-VSS Smart Spaces Pipeline Config (T4 16GB / L4 24GB / A100 40GB)
+seed: 42
+output_dir: outputs
+
+hygiene:
+  max_hamming_distance: 4
+  min_box_area_px: 16.0
+  enforce_video_level_split: true
+  require_known_license: true
+
+perception:
+  detector_model: yolo11s.pt
+  imgsz: 640
+  conf_high: 0.50
+  conf_low: 0.15
+  track_iou_threshold: 0.30
+  track_max_age: 15
+
+retrieval:
+  model_name: ViT-B-16-SigLIP
+  pretrained: webli
+  embedding_dim: 64
+  top_k: 5
+
+vlm:
+  model_name: Qwen/Qwen2.5-VL-3B-Instruct
+  load_in_4bit: true
+  max_keyframes: 6
+  max_new_tokens: 256
