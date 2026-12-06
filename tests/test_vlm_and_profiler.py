@@ -9,6 +9,8 @@ from visionforge.data import (
     run_cv_hygiene_pipeline,
 )
 from visionforge.optimization import (
+    detect_gpu_tier,
+    recommended_gpu_workload,
     render_optimization_markdown,
     run_mock_optimization_matrix,
 )
@@ -84,3 +86,20 @@ def test_tensorrt_optimization_matrix_and_pareto_report() -> None:
     md = render_optimization_markdown(results)
     assert "tensorrt_fp16" in md
     assert "Pareto" in md
+
+
+def test_gpu_tier_workload_scaling_a100_80gb_to_t4() -> None:
+    assert detect_gpu_tier(79.3) == "A100-80GB"
+    assert detect_gpu_tier(39.5) == "A100-40GB"
+    assert detect_gpu_tier(22.5) == "L4-24GB"
+    assert detect_gpu_tier(15.0) == "T4-16GB"
+
+    a100_80 = recommended_gpu_workload(79.3)
+    assert "yolo11x.pt" in a100_80["detectors"]
+    assert "rtdetr-l.pt" in a100_80["detectors"]
+    assert "Qwen/Qwen2.5-VL-7B-Instruct" in a100_80["vlm_models"]
+    assert a100_80["vlm_4bit"] is False
+
+    t4 = recommended_gpu_workload(15.0)
+    assert t4["vlm_4bit"] is True
+    assert t4["batch_sizes"] == [1, 4]

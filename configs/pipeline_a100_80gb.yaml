@@ -1,0 +1,43 @@
+# VisionForge-VSS Heavy A100-80GB Pipeline Config
+# Unlocks full BF16 heavy backbones: YOLO11x + RT-DETR-L + SigLIP-SO400M + Depth-Anything-V2-Large + Qwen2.5-VL-7B
+seed: 42
+gpu_tier: A100-80GB
+output_dir: outputs
+
+hygiene:
+  max_hamming_distance: 4
+  min_box_area_px: 16.0
+  enforce_video_level_split: true
+  require_known_license: true
+
+perception:
+  detector_models:
+    - yolo11s.pt
+    - yolo11x.pt
+    - rtdetr-l.pt
+  depth_model: depth-anything/Depth-Anything-V2-Large-hf
+  imgsz: 1280
+  conf_high: 0.50
+  conf_low: 0.15
+  track_iou_threshold: 0.30
+  track_max_age: 15
+
+retrieval:
+  model_name: ViT-SO400M-14-SigLIP-384
+  pretrained: webli
+  dtype: bfloat16
+  batch_size: 32
+  top_k: 5
+
+vlm:
+  models:
+    - Qwen/Qwen2.5-VL-3B-Instruct
+    - Qwen/Qwen2.5-VL-7B-Instruct
+  load_in_4bit: false
+  dtype: bfloat16
+  max_keyframes: 8
+  max_new_tokens: 256
+
+wandb:
+  project: visionforge-vss
+  tags: ["a100-80gb", "tensorrt", "vlm-scaling", "physical-ai"]

@@ -1,0 +1,33 @@
+# Heavy Multi-Backbone TensorRT / ONNX / PyTorch Benchmark Matrix for NVIDIA A100 80GB
+# Compares CNN (YOLO11s, YOLO11x) vs. Vision Transformer (RT-DETR-L) across batch sizes & resolutions
+gpu_tier: A100-80GB
+warmup_iters: 25
+benchmark_iters: 120
+
+models:
+  - name: yolo11s
+    weights: yolo11s.pt
+    family: cnn-small
+  - name: yolo11x
+    weights: yolo11x.pt
+    family: cnn-xlarge
+  - name: rtdetr-l
+    weights: rtdetr-l.pt
+    family: transformer-detr
+
+resolutions: [640, 1280]
+batch_sizes: [1, 8, 32]
+
+runtimes:
+  - name: pytorch_fp32
+    backend: pytorch
+    precision: fp32
+  - name: pytorch_fp16
+    backend: pytorch
+    precision: fp16
+  - name: onnx_fp16
+    backend: onnxruntime
+    precision: fp16
+  - name: tensorrt_fp16
+    backend: tensorrt
+    precision: fp16

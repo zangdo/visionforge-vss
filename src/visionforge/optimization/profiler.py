@@ -29,6 +29,61 @@ class RuntimeBenchmarkResult(BaseModel):
     is_pareto_optimal: bool = False
 
 
+def detect_gpu_tier(total_vram_gb: float) -> str:
+    """Classify NVIDIA GPU VRAM into T4-16GB, L4-24GB, A100-40GB, or A100-80GB."""
+    if total_vram_gb >= 70.0:
+        return "A100-80GB"
+    if total_vram_gb >= 35.0:
+        return "A100-40GB"
+    if total_vram_gb >= 20.0:
+        return "L4-24GB"
+    return "T4-16GB"
+
+
+def recommended_gpu_workload(total_vram_gb: float) -> dict[str, object]:
+    """Return recommended heavy/light VisionForge models & batch sizes for the detected GPU."""
+    tier = detect_gpu_tier(total_vram_gb)
+    if tier == "A100-80GB":
+        return {
+            "tier": tier,
+            "detectors": ["yolo11s.pt", "yolo11x.pt", "rtdetr-l.pt"],
+            "batch_sizes": [1, 8, 32],
+            "siglip_model": "ViT-SO400M-14-SigLIP-384",
+            "depth_model": "depth-anything/Depth-Anything-V2-Large-hf",
+            "vlm_models": ["Qwen/Qwen2.5-VL-3B-Instruct", "Qwen/Qwen2.5-VL-7B-Instruct"],
+            "vlm_4bit": False,
+        }
+    if tier == "A100-40GB":
+        return {
+            "tier": tier,
+            "detectors": ["yolo11s.pt", "yolo11x.pt", "rtdetr-l.pt"],
+            "batch_sizes": [1, 8, 16],
+            "siglip_model": "ViT-SO400M-14-SigLIP-384",
+            "depth_model": "depth-anything/Depth-Anything-V2-Base-hf",
+            "vlm_models": ["Qwen/Qwen2.5-VL-3B-Instruct", "Qwen/Qwen2.5-VL-7B-Instruct"],
+            "vlm_4bit": False,
+        }
+    if tier == "L4-24GB":
+        return {
+            "tier": tier,
+            "detectors": ["yolo11s.pt", "rtdetr-l.pt"],
+            "batch_sizes": [1, 4, 16],
+            "siglip_model": "ViT-B-16-SigLIP",
+            "depth_model": "depth-anything/Depth-Anything-V2-Small-hf",
+            "vlm_models": ["Qwen/Qwen2.5-VL-3B-Instruct"],
+            "vlm_4bit": False,
+        }
+    return {
+        "tier": tier,
+        "detectors": ["yolo11s.pt"],
+        "batch_sizes": [1, 4],
+        "siglip_model": "ViT-B-16-SigLIP",
+        "depth_model": "depth-anything/Depth-Anything-V2-Small-hf",
+        "vlm_models": ["Qwen/Qwen2.5-VL-3B-Instruct"],
+        "vlm_4bit": True,
+    }
+
+
 def _percentile(vals: list[float], pct: float) -> float:
     if not vals:
         return 0.0

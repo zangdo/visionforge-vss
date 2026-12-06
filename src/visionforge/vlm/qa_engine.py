@@ -206,7 +206,7 @@ class Qwen25VLBackend(VLMBackend):
         self._model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
             model_name,
             quantization_config=bnb_cfg,
-            torch_dtype=torch.bfloat16 if torch.cuda.is_available() else torch.float32,
+            dtype=torch.bfloat16 if torch.cuda.is_available() else torch.float32,
             device_map="auto",
         )
 
